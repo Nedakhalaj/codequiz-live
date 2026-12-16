@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  quizzes      Quiz[]
+}
+
+model Quiz {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  ownerId     Int
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  questions   Question[]
+}
+
+model Question {
+  id           Int        @id @default(autoincrement())
+  text         String
+  codeExample  String?
+  options      String[]
+  correctIndex Int
+  category     String
+  difficulty   Difficulty @default(EASY)
+  timeLimit    Int        @default(20)
+  position     Int
+  quizId       Int
+  quiz         Quiz       @relation(fields: [quizId], references: [id], onDelete: Cascade)
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
