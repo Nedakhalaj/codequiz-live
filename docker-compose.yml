@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: codequiz-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: codequiz
+      POSTGRES_PASSWORD: codequiz
+      POSTGRES_DB: codequiz
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+
+volumes:
+  db-data:
