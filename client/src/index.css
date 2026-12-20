@@ -1,0 +1,42 @@
+:root {
+  --bg: #0F1117;
+  --surface-1: #171A23;
+  --border: #2A2F3D;
+  --text: #E6E8EE;
+  --text-muted: #9BA3B4;
+  --danger: #FF6369;
+
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 16px;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.quiz-list {
+  list-style: none;
+  padding: 0;
+}
+
+.quiz-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+}
