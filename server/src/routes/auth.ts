@@ -2,15 +2,12 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "../db.js";
+import { JWT_SECRET } from "../config.js";
+import { requireAuth } from "../middleware/requireAuth.js";
 import jwt from "jsonwebtoken";
 
 
 export const authRouter = Router();
-
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET is missing in .env");
-}
 
 const signupSchema = z.object({
   email: z.email("Please enter a valid email"),
@@ -71,4 +68,18 @@ authRouter.post("/login", async (req, res) => {
   const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "1d" });
 
   res.json({ token });
+});
+
+authRouter.get("/me", requireAuth, async (req, res) => {
+  const user = await prisma.user.findUnique({
+    where: { id: res.locals.userId },
+    select: { id: true, email: true, createdAt: true },
+  });
+
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+
+  res.json(user);
 });
