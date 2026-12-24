@@ -1,56 +1,43 @@
 import { prisma } from "./db.js";
+import { questions } from "./data/questions.js";
 
 async function main() {
-  await prisma.user.deleteMany();
-
-  const user = await prisma.user.create({
-    data: {
+  const demoUser = await prisma.user.upsert({
+    where: { email: "demo@codequiz.dev" },
+    update: {},
+    create: {
       email: "demo@codequiz.dev",
       passwordHash: "not-a-real-hash",
     },
   });
 
-  await prisma.quiz.create({
-    data: {
-      title: "iOS and JavaScript Basics",
-      description: "Starter interview questions",
-      ownerId: user.id,
-      questions: {
-        create: [
-          {
-            text: "What does the weak keyword do in Swift?",
-            options: [
-              "It creates a strong reference",
-              "It does not increase the reference count",
-              "It makes the variable a constant",
-              "It copies the object",
-            ],
-            correctIndex: 1,
-            category: "iOS",
-            position: 1,
-          },
-          {
-            text: "Which of these is a value type in Swift?",
-            options: ["class", "struct", "closure", "actor"],
-            correctIndex: 1,
-            category: "iOS",
-            position: 2,
-          },
-          {
-            text: "What does this code print?",
-            codeExample: "console.log(typeof null);",
-            options: ['"null"', '"object"', '"undefined"', '"number"'],
-            correctIndex: 1,
-            category: "JavaScript",
-            difficulty: "MEDIUM",
-            position: 3,
-          },
-        ],
-      },
-    },
-  });
+  await prisma.quiz.deleteMany({ where: { ownerId: demoUser.id } });
 
-  console.log("Seed done: 1 user, 1 quiz, 3 questions");
+  const categories = [...new Set(questions.map((question) => question.category))];
+
+  for (const category of categories) {
+    const questionsInCategory = questions.filter(
+      (question) => question.category === category,
+    );
+
+    await prisma.quiz.create({
+      data: {
+        title: `${category} Interview Questions`,
+        description: `Starter questions about ${category}`,
+        ownerId: demoUser.id,
+        questions: {
+          create: questionsInCategory.map((question, index) => ({
+            ...question,
+            position: index + 1,
+          })),
+        },
+      },
+    });
+
+    console.log(`${category}: ${questionsInCategory.length} questions`);
+  }
+
+  console.log(`Seed done: ${categories.length} quizzes, ${questions.length} questions`);
 }
 
 await main();
