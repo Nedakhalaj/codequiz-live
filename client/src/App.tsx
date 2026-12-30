@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import LoginForm from './LoginForm'
+
 
 type Quiz = {
   id: number
@@ -10,6 +12,18 @@ type Quiz = {
 function App() {
   const [quizzes, setQuizzes] = useState<Quiz[]>([])
   const [error, setError] = useState<string | null>(null)
+
+  const [token, setToken] = useState<string | null>(localStorage.getItem('token'))
+
+  function handleLogin(newToken: string) {
+    localStorage.setItem('token', newToken)
+    setToken(newToken)
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('token')
+    setToken(null)
+  }
 
   useEffect(() => {
     fetch('/api/quizzes')
@@ -27,6 +41,15 @@ function App() {
     <main className="page">
       <h1>CodeQuiz Live</h1>
       <p className="muted">Practice interview questions together.</p>
+
+      {token ? (
+        <p>
+          You are logged in as host.{' '}
+          <button onClick={handleLogout}>Log out</button>
+        </p>
+      ) : (
+        <LoginForm onLogin={handleLogin} />
+      )}
 
       {error && <p className="error">{error}</p>}
 
