@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import LoginForm from './LoginForm'
+import QuizEditor from './QuizEditor'
 
 
 type Quiz = {
@@ -14,6 +15,7 @@ function App() {
   const [error, setError] = useState<string | null>(null)
 
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'))
+  const [refreshCount, setRefreshCount] = useState(0)
 
   function handleLogin(newToken: string) {
     localStorage.setItem('token', newToken)
@@ -35,19 +37,27 @@ function App() {
       })
       .then((data: Quiz[]) => setQuizzes(data))
       .catch((err: Error) => setError(err.message))
-  }, [])
+  }, [refreshCount])
 
   return (
     <main className="page">
       <h1>CodeQuiz Live</h1>
       <p className="muted">Practice interview questions together.</p>
 
-      {token ? (
-        <p>
-          You are logged in as host.{' '}
-          <button onClick={handleLogout}>Log out</button>
-        </p>
+            {token ? (
+        <>
+          <p>
+            You are logged in as host.{' '}
+            <button onClick={handleLogout}>Log out</button>
+          </p>
+          <QuizEditor
+            token={token}
+            onCreated={() => setRefreshCount(refreshCount + 1)}
+            onLogout={handleLogout}
+          />
+        </>
       ) : (
+
         <LoginForm onLogin={handleLogin} />
       )}
 
